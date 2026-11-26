@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据从哪里来？——数据可得性小测</title>
+<style>
+  :root{--brand:#4f6bff;--ok:#16a34a;--bad:#dc2626;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f4f6fb}
+  header{background:linear-gradient(120deg,#4f6bff,#7b5cff);color:#fff;padding:36px 20px 30px}
+  header .in,main{max-width:760px;margin:0 auto}
+  header h1{margin:0 0 8px;font-size:24px}
+  header p{margin:0;opacity:.92;font-size:15px}
+  .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+  .bar .in{max-width:760px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+  .track{flex:1;height:6px;background:#eef0f6;border-radius:9px;overflow:hidden}
+  .fill{height:100%;width:0;background:var(--brand);transition:width .3s}
+  main{padding:20px 20px 60px}
+  .sec{font-weight:700;margin:26px 0 10px;color:var(--brand)}
+  .q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .q h3{margin:0 0 12px;font-size:16px;font-weight:600}
+  .q h3 .n{display:inline-block;min-width:26px;color:var(--brand)}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;transition:.15s}
+  .opt:hover{border-color:#c7d0ff;background:#f8f9ff}
+  .opt input{margin-top:5px;accent-color:var(--brand)}
+  .opt.sel{border-color:var(--brand);background:#f1f3ff}
+  .done .opt{cursor:default}
+  .opt.right{border-color:var(--ok);background:#effaf3}
+  .opt.wrong{border-color:var(--bad);background:#fdf0f0}
+  .exp{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:#f7f8fb;font-size:15px}
+  .done .exp{display:block}
+  .tag{font-weight:700;margin-right:6px}
+  .tag.ok{color:var(--ok)} .tag.bad{color:var(--bad)}
+  .actions{display:flex;gap:12px;justify-content:center;margin:28px 0 0}
+  button{font:inherit;border:0;border-radius:10px;padding:12px 28px;cursor:pointer}
+  #submit{background:var(--brand);color:#fff;font-weight:600}
+  #submit:disabled{background:#c3c9e8;cursor:not-allowed}
+  #retry{background:#fff;border:1.5px solid var(--brand);color:var(--brand);display:none}
+  .result{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center;margin-top:20px}
+  .score{font-size:48px;font-weight:800;color:var(--brand);line-height:1.2}
+  .result p{margin:8px 0;color:var(--mute)}
+  .tip{text-align:left;margin-top:16px;padding:14px 16px;background:#fff8e6;border-radius:10px;color:#7a5600;font-size:15px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>数据从哪里来？——数据可得性小测</h1>
+  <p>设计数据库之前，先要确认数据"拿得到、用得了、用得合法"。共 10 题，每题 10 分，满分 100 分。交卷后可查看答案与解析。</p>
+</div></header>
+<div class="bar"><div class="in"><span id="prog">已答 0 / 10</span><div class="track"><div class="fill" id="fill"></div></div></div></div>
+<main>
+  <div id="quiz"></div>
+  <div class="actions">
+    <button id="submit" disabled>交卷</button>
+    <button id="retry">再做一次</button>
+  </div>
+  <div class="result" id="result">
+    <div class="score" id="score"></div>
+    <p id="msg"></p>
+    <div class="tip">📋 <b>用到选题上：</b>请在小组选题 PPT 中加一页"数据来源清单"，按"数据项 / 来源 / 获取方式 / 是否涉及隐私或版权 / 应对措施"逐项列出。</div>
+  </div>
+</main>
+<script>
+const Q=[
+ {t:'single',q:'某小组想做"本市公交线路查询系统"，需要全市公交线路和站点数据。下面哪种获取方式最合适？',
+  o:['让组员每天坐公交，把所有线路手抄下来','优先查找政府数据开放平台或公交公司公开的数据','直接复制某地图 App 里的全部数据','自己随便编一些线路代替'],a:1,
+  e:'很多城市都建了政府数据开放平台，交通、文旅、教育等公共数据可以合法下载。这是最权威、成本最低的来源，找数据时应该先查这里。A 工作量不现实；C 可能侵犯平台数据权益；D 只能作补充，不能替代真实数据。'},
+ {t:'single',q:'某小组做"校园二手书交易平台"，系统上线前还没有真实交易数据。做课程设计时，用于测试的订单数据最合理的来源是？',
+  o:['找同学要他们的微信聊天记录','按真实的数据格式和规则，生成模拟数据','从其他二手平台抓取用户的真实订单','没有真实数据，所以这个选题不能做'],a:1,
+  e:'对于还没上线的系统，模拟数据是数据库设计中最常用、最合规的办法。模拟数据要符合真实格式，比如订单号规则、价格范围、日期合理。A 和 C 涉及他人隐私，D 的理解是错的。'},
+ {t:'single',q:'下面哪项属于需要特别保护的"敏感个人信息"？',
+  o:['学生选修的课程名称','某景点的门票价格','个人的身份证号、行踪轨迹、健康信息','图书馆藏书的书名和作者'],a:2,
+  e:'《个人信息保护法》规定，生物识别、宗教信仰、特定身份、医疗健康、金融账户、行踪轨迹等信息，以及不满十四周岁未成年人的个人信息，都属于敏感个人信息，处理时要有特定目的和充分必要性，并取得个人的单独同意。选题如果要存这类数据，必须说明保护措施，或者改用脱敏、模拟数据。'},
+ {t:'single',q:'某小组想做"家乡非遗手艺人档案库"，下面哪种数据获取方式最可行？',
+  o:['网上搜不到资料，所以放弃这个选题','结合当地文旅部门公开的非遗名录、实地走访采访，并征得手艺人同意后记录','未经同意，偷拍手艺人的工作过程放进数据库','把网上所有相关文章原文复制进数据库'],a:1,
+  e:'民族文化、非遗类选题的数据往往比较分散。公开名录加上实地采集是常见组合，这也正是这类选题的价值所在。实地采集一定要征得当事人同意。D 直接复制原文可能涉及版权问题，可以只记录标题、来源链接等信息。'},
+ {t:'single',q:'用"网络爬虫"采集网页数据时，下面哪种做法是正确的？',
+  o:['只要能爬到，什么数据都可以爬','遵守网站的 robots 协议和用户协议，不采集个人隐私数据，控制访问频率','用多台电脑同时高频访问，越快越好','爬到的数据可以直接拿去卖钱'],a:1,
+  e:'网络采集要守住三条线：遵守网站规则（robots 协议、用户协议）、不碰个人信息、不影响网站正常运行。高频访问会给对方服务器造成压力，严重的可能违法。采集到的数据只用于学习，不能非法交易。'},
+ {t:'single',q:'某小组的选题是"全国高校食堂菜品评价系统"，下面哪项是对这个选题数据可得性最准确的评估？',
+  o:['很容易，网上都有','全国范围的菜品数据很难拿到，建议缩小到本校食堂，通过实地调研和问卷采集','数据可得性不重要，只要功能设计好就行','可以直接让 AI 生成全国所有高校的菜品数据当作真实数据'],a:1,
+  e:'选题范围越大，数据越难拿到。"小而真"比"大而空"更好，缩小到能实际采集的范围（本校、本市、某一类人群），项目才能落地。D 的错误在于把 AI 生成的内容当作真实数据。AI 生成的数据只能作为模拟数据，并且要说明清楚。'},
+ {t:'judge',q:'数据可得性指的是"数据在网上能不能搜到"，搜得到就说明可得性没问题。',a:1,
+  e:'数据可得性要同时看四个方面：能不能拿到（有没有来源）、拿得全不全（数量和完整性）、拿得合不合法（隐私、版权、平台规则）、成本高不高（时间和人力）。搜得到不等于能用。'},
+ {t:'judge',q:'问卷调研也是一种获取数据的方式，比如通过问卷收集同学们的兴趣偏好，作为数据库的初始数据。',a:0,
+  e:'问卷是收集一手数据的常用方法，适合获取用户偏好、使用习惯等信息。注意要告知填写人数据用途；涉及个人信息时，要取得填写人的同意，并做好保护。'},
+ {t:'judge',q:'课程设计中，如果项目需要存储用户手机号等信息，测试时可以使用经过"脱敏"处理的数据，例如把 13812345678 显示为 138****5678。',a:0,
+  e:'数据脱敏是保护个人信息的常用手段，在开发和测试中广泛使用。数据库设计时也可以考虑：哪些字段需要加密存储，哪些字段需要脱敏显示。'},
+ {t:'judge',q:'只要注明了出处，就可以把别人网站上的文章、图片全部复制到自己的数据库里公开展示。',a:1,
+  e:'注明出处不等于获得授权。文章、图片、视频等受《著作权法》保护，全文复制并公开展示可能构成侵权。合理的做法是只存储标题、摘要、来源链接，或者使用已获授权、采用开放许可的素材。'},
+];
+const L='ABCD', quiz=document.getElementById('quiz');
+function render(){
+  let h='', sec='';
+  Q.forEach((x,i)=>{
+    const s=x.t==='single'?'一、单选题（每题 10 分）':'二、判断题（每题 10 分）';
+    if(s!==sec){h+=`<div class="sec">${s}</div>`;sec=s}
+    const opts=x.t==='single'?x.o:['正确','错误'];
+    h+=`<div class="q" id="q${i}"><h3><span class="n">${i+1}.</span>${x.q}</h3>`+
+      opts.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span>${x.t==='single'?L[j]+'. ':''}${o}</span></label>`).join('')+
+      `<div class="exp" id="e${i}"></div></div>`;
+  });
+  quiz.innerHTML=h;
+}
+function answered(){return Q.filter((_,i)=>document.querySelector(`input[name=q${i}]:checked`)).length}
+function update(){
+  const n=answered();
+  document.getElementById('prog').textContent=`已答 ${n} / ${Q.length}`;
+  document.getElementById('fill').style.width=(n/Q.length*100)+'%';
+  document.getElementById('submit').disabled=n<Q.length;
+  document.querySelectorAll('.opt').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked));
+}
+quiz.addEventListener('change',update);
+document.getElementById('submit').onclick=()=>{
+  let sc=0;
+  Q.forEach((x,i)=>{
+    const box=document.getElementById('q'+i), ins=box.querySelectorAll('input');
+    const pick=+box.querySelector('input:checked').value, ok=pick===x.a;
+    if(ok) sc+=10;
+    box.classList.add('done');
+    ins.forEach((inp,j)=>{inp.disabled=true;const l=inp.parentNode;
+      if(j===x.a) l.classList.add('right'); else if(j===pick) l.classList.add('wrong');});
+    const ans=x.t==='single'?L[x.a]:(x.a===0?'正确':'错误');
+    document.getElementById('e'+i).innerHTML=`<span class="tag ${ok?'ok':'bad'}">${ok?'✓ 回答正确':'✗ 回答错误'}</span>正确答案：${ans}<br>${x.e}`;
+  });
+  document.getElementById('score').textContent=sc+' 分';
+  document.getElementById('msg').textContent=sc>=90?'太棒了！你已经掌握了判断数据可得性的方法。':sc>=60?'不错！请重点看看答错题目的解析。':'建议认真阅读每题解析后再做一次。';
+  document.getElementById('result').style.display='block';
+  document.getElementById('submit').style.display='none';
+  document.getElementById('retry').style.display='inline-block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+};
+document.getElementById('retry').onclick=()=>{
+  render();update();
+  document.getElementById('result').style.display='none';
+  document.getElementById('submit').style.display='inline-block';
+  document.getElementById('retry').style.display='none';
+  scrollTo({top:0,behavior:'smooth'});
+};
+render();
+</script>
+</body>
+</html>
